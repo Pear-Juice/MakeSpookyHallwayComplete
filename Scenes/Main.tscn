@@ -1,0 +1,64 @@
+[gd_scene load_steps=9 format=3 uid="uid://cou7pb1rjilfs"]
+
+[ext_resource type="PackedScene" uid="uid://8m8iv21ht8jq" path="res://Models/Hallway.glb" id="1_r150o"]
+[ext_resource type="PackedScene" uid="uid://b5fpqwt4fw5ef" path="res://Objects/Player/Player.tscn" id="2_idj7w"]
+[ext_resource type="LightmapGIData" uid="uid://cclb6ymy871qe" path="res://Scenes/Main.lmbake" id="3_kln2b"]
+[ext_resource type="PackedScene" uid="uid://duh6cqtl1dfe7" path="res://Objects/Light/MotionLight.tscn" id="4_rgh2o"]
+[ext_resource type="PackedScene" uid="uid://bv5i8v1s48ikc" path="res://Models/Evil.glb" id="5_pbw6q"]
+[ext_resource type="Script" uid="uid://dmnpjdw6sapy6" path="res://Objects/Evil/Evil.gd" id="6_v1gob"]
+
+[sub_resource type="Environment" id="Environment_idj7w"]
+background_mode = 1
+background_color = Color(0.06427316, 0.05135628, 0.052050866, 1)
+tonemap_mode = 4
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.1
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_v1gob"]
+size = Vector3(5, 5, 17.808594)
+
+[node name="Main" type="Node3D"]
+
+[node name="Hallway" parent="." instance=ExtResource("1_r150o")]
+
+[node name="Player" parent="." instance=ExtResource("2_idj7w")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_idj7w")
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="MotionLight4" parent="Lights" instance=ExtResource("4_rgh2o")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.037764072, 4, -0.9626789)
+motion_activate = false
+
+[node name="MotionLight" parent="Lights" instance=ExtResource("4_rgh2o")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.037764072, 4, -6.962679)
+motion_activate = false
+
+[node name="MotionLight2" parent="Lights" instance=ExtResource("4_rgh2o")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.037764072, 4, -17.962679)
+motion_activate = false
+
+[node name="MotionLight3" parent="Lights" instance=ExtResource("4_rgh2o")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.037764072, 4, -28.962679)
+
+[node name="MotionLight5" parent="Lights" instance=ExtResource("4_rgh2o")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.037764072, 4, -40.962677)
+
+[node name="LightmapGI" type="LightmapGI" parent="."]
+light_data = ExtResource("3_kln2b")
+
+[node name="Evil" parent="." instance=ExtResource("5_pbw6q")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.045356438, 0, -42.34412)
+script = ExtResource("6_v1gob")
+
+[node name="RiseTrigger" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.156145, -28.884308)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RiseTrigger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6.404297)
+shape = SubResource("BoxShape3D_v1gob")
+
+[connection signal="body_entered" from="RiseTrigger" to="Evil" method="rise"]

@@ -1,0 +1,26 @@
+[gd_scene load_steps=3 format=3 uid="uid://duh6cqtl1dfe7"]
+
+[ext_resource type="Script" uid="uid://c66260ocy2c6p" path="res://Objects/Light/MotionLight.gd" id="1_g0ddi"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kw0va"]
+size = Vector3(10, 7, 10)
+
+[node name="MotionLight" type="Area3D" node_paths=PackedStringArray("light")]
+script = ExtResource("1_g0ddi")
+light = NodePath("OmniLight3D")
+motion_activate = true
+energy = 0.9
+flicker_frequency = 200
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.051135, 0)
+shape = SubResource("BoxShape3D_kw0va")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="."]
+light_color = Color(0.87513953, 0.7224068, 0.6391291, 1)
+light_energy = 0.0
+light_volumetric_fog_energy = 2.594
+light_specular = 0.0
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
+[connection signal="body_exited" from="." to="." method="_on_body_exited"]

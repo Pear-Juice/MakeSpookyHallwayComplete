@@ -1,0 +1,166 @@
+Create Main 3D Scene by selecting 3D Scene under Create Root Node in the inspector
+Create new Scenes folder
+Save scene to Scenes folder
+Rename root node to Main
+
+Create Models folder and drag in Hallway GLB object
+Click mesh and set generate physics to true
+Click reimport
+
+Create Objects folder
+Create Player folder inside Object folder
+Create Player scene inside Player folder
+	Set type to CharacterBody3D
+Add MeshInstance3D node to Player scene
+Under the Mesh property click <empty>
+Select capsule mesh
+In 3D View, move mesh up one meter by holding Ctrl and dragging Z arrow up
+Add CollisionShape3D node
+Under Shape property click <empty>
+Select CapsuleShape3D
+In 3D View, move collision shape up one meter
+
+Add state machine addon
+Create new PlayerController script in Player folder
+Copy in player controller code
+Add player controller node to Player
+
+Add Node3D named Head
+Add Camera3D node as child of head
+Move Head up to where the head would be on the player
+On PlayerController node. Set CBody and Head
+
+Add Player scene to Main scene at the beginning of the hallway
+Add several OmniLight3D lights to Main scene
+
+--------------- SETUP COMPLETE -----------------
+
+In world environment, 
+	under background group, set mode to Custom Color and set color to #100d0d or a dark red tinted gray
+	turn on volumetric fog (select checkbox), set density to 0.1
+	turn on SSAO (ambient occlusion)
+
+In models folder, double click Hallway.glb
+	Under Meshes group, set light baking to Static Lightmaps
+	Press reimport
+
+In main scene, add LightmapGI node
+In the top tool bar under opened scenes, click Bake Lightmap. Press save
+
+In player scene add a SpotLight3D node as a child to Head
+	Under Light group, set color to a tinted orange-yellow
+
+Create new Folder in Objects folder called Light
+Create new script called MotionLight
+Create new scene called MotionLight. Set the type to Area3D
+Attach script to root node of MotionLight
+Add CollisionShape3D node to scene
+Under shape property click <empty>
+Select BoxShape3D, set size of box shape to 10, 7, 10
+Move box shape down till the top is at zero in the y axis
+
+Copy in OmniLight from main scene
+Reset position to zero on all axes
+Set energy of OmniLight to zero
+
+Click root node, on the top of the right panel change from Inspector to Node
+Click body_entered signal
+Click connect
+
+Add @export var light : OmniLight3D
+Add @export var energy : float
+Add @export var motion_activate : bool
+
+To make the light flicker on and off
+
+add function: turn_on() and turn_off()
+
+in turn_on:
+	var tween = create_tween()
+	tween.tween_property(light, "light_energy", energy, .03)
+	tween.tween_property(light, "light_energy", 0, .03)
+	tween.tween_property(light, "light_energy", energy, .03)
+	tween.tween_property(light, "light_energy", 0, .03)
+	tween.tween_property(light, "light_energy", energy, .03)
+
+in turn_off:
+	var tween = create_tween()
+	tween.tween_property(light, "light_energy", energy, .03)
+	tween.tween_property(light, "light_energy", 0, .03)
+	tween.tween_property(light, "light_energy", energy, .03)
+	tween.tween_property(light, "light_energy", 0, .03)
+	tween.tween_property(light, "light_energy", energy, .03)
+	tween.tween_property(light, "light_energy", 0, .03)
+
+Call turn on and turn off functions when the player enters
+
+in the _on_body_entered function, 
+	if body is CharacterBody3D && motion_activate:
+		turn_on()
+
+Connect _on_body_exit function
+in the _on_body_exit function:
+	if body is CharacterBody3D && motion_activate:
+		turn_off()
+
+On _ready()
+	if !motion_activate:
+		turn_on()
+		
+To make the light flicker while on
+Add a var is_on : bool to the top
+after all of the tweens in turn_on set is_on to true
+before all of the tweens in turn_off set is_on to false
+
+add @export var flicker_frequency : int to top
+
+add a _physics_process function
+add a var tick : int variable above _physics_process
+
+in physics_process
+	if tick % randi_range(1, flicker_frequency) == 0:
+		var tween = create_tween()
+		tween.tween_property(light, "light_energy", energy/2, .05)
+		tween.tween_property(light, "light_energy", energy, .05)
+
+then at the end of physics_process
+	tick += 1
+
+replace all lights with motion lights
+
+Add in evil model
+Add Evil folder in Objects
+Add script called Evil in Evil folder
+Attach script to Evil object
+
+Add Area3D to Main scene
+Add CollisionShape3D to Area3D
+Set shape of collision to box
+Move Area3D to be near the Evil
+
+Add function rise(body : Node3D)
+Add variable animation_player : AnimationPlayer
+Add variable player : CharacterBody3D
+Add variable chase : Bool
+ 
+On _ready():
+Set the animation player variable by doing get_child(1)
+
+Connect _on_body_entered to rise(body : Node3D)
+
+In rise:
+	if body is CharacterBody3D:
+		player = body
+		animation_player.play("Rise")
+		await animation_player.animation_finished
+		animation_player.play("BeginRun")
+		await animation_player.animation_finished
+		animation_player.play("Run")
+		chase = true
+
+Add _physics_process()
+In physics process:
+if chase:
+	global_position = global_position.move_toward(player.global_position, .1)
+	if global_position.distance_to(player.global_position) < 1:
+			chase = false

@@ -1,0 +1,35 @@
+[gd_scene load_steps=4 format=3 uid="uid://b5fpqwt4fw5ef"]
+
+[ext_resource type="Script" uid="uid://dpghsma40q0f1" path="res://Objects/Player/PlayerController.gd" id="1_we6tp"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_861e5"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_861e5"]
+
+[node name="Player" type="CharacterBody3D"]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+mesh = SubResource("CapsuleMesh_861e5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CapsuleShape3D_861e5")
+
+[node name="PlayerController" type="Node3D" parent="." node_paths=PackedStringArray("c_body", "head")]
+script = ExtResource("1_we6tp")
+c_body = NodePath("..")
+head = NodePath("../Head")
+walk_speed = 3.5
+gravity = 0.5
+metadata/_custom_type_script = "uid://dpghsma40q0f1"
+
+[node name="Head" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 1.4061589, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Head"]
+
+[node name="SpotLight3D" type="SpotLight3D" parent="Head"]
+light_color = Color(0.87295735, 0.80908704, 0.7093885, 1)
+spot_range = 11.930143
+spot_angle = 31.264488
